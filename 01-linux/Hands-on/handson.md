@@ -25,3 +25,101 @@
 
 Solutions : 
 
+# Linux Practice – Commands and Answers
+
+## 1. Grep on a Sample Log
+
+**Create a sample log file:**
+```bash
+nano app.log
+```
+
+**Search for errors:**
+```bash
+grep "ERROR" app.log
+```
+
+**Search without case sensitivity:**
+```bash
+grep -i "error" app.log
+```
+
+**Display matching line numbers:**
+```bash
+grep -n "ERROR" app.log
+```
+
+**Download a log file:**
+```bash
+curl -O https://example.com/app.log
+wget https://example.com/app.log
+```
+
+## 2. Check and Restart a Service
+
+**Check service status:**
+```bash
+systemctl status cron
+```
+
+**Start a service:**
+```bash
+systemctl start cron
+```
+
+**Stop a service:**
+```bash
+systemctl stop cron
+```
+
+**Restart a service:**
+```bash
+systemctl restart cron
+```
+
+**List running services:**
+```bash
+systemctl list-units --type=service --state=running
+```
+
+## 3. Fix File Permissions
+
+**Check file permissions:**
+```bash
+ls -l file.txt
+```
+
+**Symbolic permission format:**
+```bash
+chmod u+x file.txt
+chmod g+w file.txt
+chmod o-r file.txt
+```
+
+- `u` – Owner
+- `g` – Group
+- `o` – Others
+- `a` – All users
+- `+` – Add permission
+- `-` – Remove permission
+- `=` – Set permission
+
+**Numeric permission format:**
+```bash
+chmod 755 file.txt
+chmod 644 file.txt
+chmod 700 file.txt
+```
+
+| Number | Permission |
+|---|---|
+| 7 | Read + Write + Execute (rwx) |
+| 6 | Read + Write (rw-) |
+| 5 | Read + Execute (r-x) |
+| 4 | Read only (r--) |
+
+**Examples:**
+- `755` – Owner has full access; group and others have read and execute.
+- `644` – Owner has read/write; group and others have read only.
+- `700` – Only owner has full access.
+
