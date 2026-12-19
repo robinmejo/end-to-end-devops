@@ -53,3 +53,5 @@ Suppose your Linux EC2 server is running at 95% CPU usage.
 
 #### Remember: 
  Node Exporter → Collects | Prometheus → Stores | Grafana → Visualizes | Slack → Notifies. 🚀
+
+ 
