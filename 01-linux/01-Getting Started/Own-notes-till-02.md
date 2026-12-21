@@ -119,7 +119,7 @@ press `Ctrl + D` to get back to the root user
 - `-r` – Reverse the order.  
 
 
-## bin Commands ##  
+## bin Commands  
 
 Initially see like this to see all bin commands which are `Non Admininstrative`
 
@@ -196,7 +196,7 @@ ls etc
 ```
 It has lot of system config files very important it is
 
-### How ls command is working in kernel properly important topic ###  
+### How ls command is working in kernel properly important topic   
 Even though we haven't configured the shortcut like `sbin`  
 There is something called as `PATH`  
 
@@ -215,7 +215,7 @@ Use this to see where it is originally in
 `/usr/bin/ls` it is in the `PATH` thats why `ls` command is executed, because `/usr/bin` is the base path in `PATH`  
 
 
-### Important !!! ###
+### Important !!! 
 
 Read the `README.md`content from `02-Folder-Structure`
 

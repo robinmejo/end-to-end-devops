@@ -176,3 +176,6 @@ cython_debug/
 # AWS private keys
 *.pem
 *.key
+
+# Markdown extension files
+.crossnote
