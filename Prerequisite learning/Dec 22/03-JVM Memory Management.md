@@ -848,3 +848,261 @@ It is a report that highlights objects and reference chains that may be responsi
 10. GC Logging and JVM monitoring.
 
 **Key takeaway:** Garbage Collection handles unreachable objects automatically, but it cannot fix memory leaks caused by unnecessary references that are still reachable.
+
+
+
+# Java Garbage Collectors
+
+Java provides different Garbage Collectors (GC) to automatically reclaim memory occupied by unreachable objects.
+
+The three collectors covered here are:
+
+1. Serial Garbage Collector
+2. Parallel Garbage Collector
+3. CMS (Concurrent Mark Sweep) Garbage Collector
+
+---
+
+## 1. Serial Garbage Collector
+
+The Serial Garbage Collector uses a **single thread** to perform garbage collection.
+
+- Only one GC thread performs collection.
+- Application threads are paused during garbage collection.
+- It is suitable for small applications with limited heap memory.
+- It has relatively low GC overhead.
+
+### How it works
+
+```text
+Application Threads
+        |
+        | Stop
+        v
+Garbage Collection
+    (Single Thread)
+        |
+        | Complete
+        v
+Application Threads Resume
+```
+
+### Enable Serial GC
+
+```bash
+java -XX:+UseSerialGC Main
+```
+
+### Advantages
+
+- Simple and lightweight.
+- Low memory overhead.
+- Suitable for small applications.
+
+### Disadvantages
+
+- Stop-the-world pauses.
+- Not suitable for applications requiring high throughput or low latency.
+
+### Example use cases
+
+- Small Java applications.
+- Command-line tools.
+- Applications with limited memory.
+
+---
+
+## 2. Parallel Garbage Collector
+
+The Parallel Garbage Collector uses **multiple threads** to perform garbage collection.
+
+It is also known as the Throughput Collector.
+
+- Multiple GC threads work simultaneously.
+- Application threads are paused during the collection phases.
+- It aims to maximize application throughput.
+- Suitable for applications with multiple CPU cores.
+
+### How it works
+
+```text
+Application Threads
+        |
+        | Stop
+        v
+Garbage Collection
+        |
+   +----+----+----+
+   |    |    |    |
+  GC1  GC2  GC3  GC4
+   |    |    |    |
+   +----+----+----+
+        |
+        | Complete
+        v
+Application Threads Resume
+```
+
+### Enable Parallel GC
+
+```bash
+java -XX:+UseParallelGC Main
+```
+
+### Advantages
+
+- Faster garbage collection using multiple threads.
+- Good application throughput.
+- Uses multiple CPU cores.
+
+### Disadvantages
+
+- Stop-the-world pauses still occur.
+- Pause duration can be significant with large heaps.
+- Uses more CPU resources during collection.
+
+### Example use cases
+
+- Batch processing applications.
+- Backend applications focused on throughput.
+- Applications that can tolerate occasional GC pauses.
+
+---
+
+## 3. CMS (Concurrent Mark Sweep) Garbage Collector
+
+CMS stands for **Concurrent Mark Sweep**.
+
+It was designed to reduce garbage collection pause times by performing most of its work concurrently with application threads.
+
+Unlike Serial and Parallel GC, CMS performs several GC phases while application threads continue running.
+
+### How it works
+
+CMS mainly works with the Old Generation.
+
+Its major phases are:
+
+1. Initial Mark
+2. Concurrent Mark
+3. Concurrent Preclean
+4. Remark
+5. Concurrent Sweep
+6. Concurrent Reset
+
+### CMS workflow
+
+```text
+Application Threads Running
+          |
+          v
+Initial Mark
+(Stop the World)
+          |
+          v
+Concurrent Mark
+(Application continues)
+          |
+          v
+Concurrent Preclean
+(Application continues)
+          |
+          v
+Remark
+(Stop the World)
+          |
+          v
+Concurrent Sweep
+(Application continues)
+          |
+          v
+Concurrent Reset
+(Application continues)
+```
+
+### Important points
+
+- Initial Mark and Remark involve stop-the-world pauses.
+- Most marking and sweeping work happens concurrently.
+- It was designed for applications requiring shorter GC pauses.
+- CMS does not compact the Old Generation by default.
+- It can suffer from memory fragmentation.
+
+### Enable CMS GC
+
+CMS was deprecated in Java 9 and removed in Java 14.
+
+For older Java versions where CMS is available:
+
+```bash
+java -XX:+UseConcMarkSweepGC Main
+```
+
+**Important:** Do not use CMS for modern Java applications running on Java 14 or later. Consider G1 GC or ZGC instead.
+
+### Advantages
+
+- Most GC work happens concurrently with application execution.
+- Designed to reduce pause times.
+- Useful for latency-sensitive applications.
+
+### Disadvantages
+
+- Can cause memory fragmentation.
+- Uses CPU resources concurrently with the application.
+- May require additional heap space.
+- Can experience concurrent mode failures if it cannot reclaim memory quickly enough.
+
+---
+
+## 4. Comparison: Serial vs Parallel vs CMS
+
+| Feature | Serial GC | Parallel GC | CMS GC |
+|---|---|---|---|
+| GC threads | Single | Multiple | Multiple |
+| Application pauses | Yes | Yes | Some phases |
+| Main focus | Simplicity | Throughput | Low pause times |
+| Concurrent collection | No | No | Yes |
+| Compaction | Yes | Yes | Not by default |
+| Suitable for | Small applications | High throughput | Low-latency applications |
+| Current status | Available | Available | Removed in Java 14 |
+
+---
+
+## 5. Important Interview Questions
+
+**Q1. What is Serial GC?**
+
+Serial GC uses a single thread to perform garbage collection. Application threads are paused during collection.
+
+**Q2. What is Parallel GC?**
+
+Parallel GC uses multiple threads to perform garbage collection simultaneously to improve throughput.
+
+**Q3. What is CMS GC?**
+
+CMS is a concurrent garbage collector designed to reduce application pause times by performing most of its marking and sweeping work concurrently.
+
+**Q4. What is the difference between Serial and Parallel GC?**
+
+Serial GC uses one GC thread, whereas Parallel GC uses multiple GC threads.
+
+**Q5. What is the difference between Parallel GC and CMS?**
+
+Parallel GC focuses on throughput and pauses application threads during collection. CMS performs most of its collection work concurrently with application threads to reduce pause times.
+
+**Q6. Why was CMS removed?**
+
+CMS had drawbacks such as memory fragmentation, additional CPU overhead and concurrent mode failures. G1 became the default collector in Java 9, and CMS was removed in Java 14.
+
+---
+
+## 6. Quick Revision
+
+| Collector | Remember this |
+|---|---|
+| Serial GC | Single-threaded GC |
+| Parallel GC | Multi-threaded GC, focuses on throughput |
+| CMS GC | Concurrent marking and sweeping, focuses on reducing pauses |
+
+**Remember:** Garbage Collectors differ mainly in how they balance application throughput, pause time, CPU usage and memory overhead.
